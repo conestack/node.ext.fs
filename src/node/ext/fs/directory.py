@@ -65,11 +65,11 @@ class DirectoryStorage(DictStorage, WildcardFactory, FSLocation):
 
     @finalize
     def __getitem__(self, name):
-        if name in self._deleted_fs_children:
-            raise KeyError(name)
         try:
             return self.storage[name]
         except KeyError:
+            if name in self._deleted_fs_children:
+                raise KeyError(name) from None
             filepath = join_fs_path(self, [name])
             if not os.path.exists(filepath):
                 raise KeyError(name)
@@ -107,8 +107,9 @@ class DirectoryStorage(DictStorage, WildcardFactory, FSLocation):
                         f'Given child node has wrong type. Expected ``{class_}``, '
                         f'got ``{type(value)}``'
                     )
-        if name in self._deleted_fs_children:
-            self._deleted_fs_children.remove(name)
+            # A rename reuses the name but must still remove the old disk entry.
+            if name in self._deleted_fs_children:
+                self._deleted_fs_children.remove(name)
         self.storage[name] = value
 
     @finalize
