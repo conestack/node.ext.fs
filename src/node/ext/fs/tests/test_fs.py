@@ -536,6 +536,25 @@ class Tests(NodeTestCase):
         directory = Directory(name='foo', fs_path=['bar'])
         self.assertEqual(directory.fs_path, ['bar'])
 
+    def test_rename_over_deleted_directory(self):
+        directory = Directory(name=self.tempdir)
+        directory['source'] = Directory()
+        directory['source']['keep'] = File()
+        directory['target'] = Directory()
+        directory['target']['old'] = File()
+        directory()
+
+        source = directory['source']
+        del directory['target']
+        directory.rename('source', 'target')
+        self.assertIs(directory['target'], source)
+        self.assertEqual(sorted(directory['target']), ['keep'])
+        self.assertEqual(os.listdir(os.path.join(self.tempdir, 'target')), ['old'])
+
+        directory()
+        self.assertEqual(os.listdir(self.tempdir), ['target'])
+        self.assertEqual(os.listdir(os.path.join(self.tempdir, 'target')), ['keep'])
+
     def test_rename_children(self):
         with open(os.path.join(self.tempdir, 'file1.txt'), 'w') as f:
             f.write('')

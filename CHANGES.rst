@@ -4,7 +4,10 @@ Changes
 2.0.2 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Keep pending deletions when renaming a child to a deleted name. This
+  fixes renaming over a deleted directory on Windows and over non-empty
+  directories on other platforms. See #2.
+  [fsiceangel]
 
 
 2.0.1 (2026-10-31)
